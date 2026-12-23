@@ -1,5 +1,8 @@
 # conv2x265-ps
 
+[![Security](https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/codeql.yml?branch=master&label=Security)](../../actions/workflows/codeql.yml)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/DcBexter)
+
 Recursively convert configured media to MKV with H.265 video and AAC audio using FFmpeg, with HandBrakeCLI fallback. **Successful conversions replace/delete their source. Back up your media first.** Existing destination files never authorize deleting a source.
 
 ## Requirements
