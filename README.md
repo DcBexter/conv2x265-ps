@@ -8,8 +8,8 @@ Recursively convert configured media to MKV with H.265 video and AAC audio using
 ## Requirements
 
 - Windows x64 and [PowerShell 7.6 LTS](https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle). Use `pwsh.exe`; Windows PowerShell 3/5 is no longer supported.
-- [FFmpeg](https://ffmpeg.org/download.html), including `ffmpeg.exe` and `ffprobe.exe`, with the `libx265` encoder. Current CI baseline: 9.0.2, using the Gyan build linked by FFmpeg.
-- [HandBrakeCLI](https://handbrake.fr/downloads2.php). Current CI baseline: 1.11.2. CLI options follow the [official reference](https://handbrake.fr/docs/en/latest/cli/command-line-reference.html).
+- [FFmpeg](https://ffmpeg.org/download.html), including `ffmpeg.exe` and `ffprobe.exe`, with the `libx265` encoder. Current CI baseline: 9.1, using the Gyan build linked by FFmpeg.
+- [HandBrakeCLI](https://handbrake.fr/downloads2.php). Current CI baseline: 1.12.0. CLI options follow the [official reference](https://handbrake.fr/docs/en/latest/cli/command-line-reference.html).
 
 CI downloads pinned tools into its temporary directory and checks vendor SHA256 digests. It never installs or updates tools on your media server. Version pins live in `.github/runtime-versions.json`.
 
