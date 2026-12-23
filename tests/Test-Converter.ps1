@@ -68,8 +68,8 @@ try {
         }
         Set-Content -LiteralPath (Join-Path $sandbox 'cfg_conv2x265-ps.ps1') -Value $lines
     }
-    function Run-Converter {
-        & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $sandbox 'conv2x265-ps.ps1') *> (Join-Path $root 'process.log')
+    function Run-Converter([string[]]$Options = @()) {
+        & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $sandbox 'conv2x265-ps.ps1') @Options *> (Join-Path $root 'process.log')
         if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath (Join-Path $root 'process.log'); throw 'Converter process failed.' }
         Assert (-not (Test-Path -LiteralPath (Join-Path $sandbox 'conv2x265-ps.lock'))) 'Lock must be released.'
     }
@@ -101,6 +101,37 @@ try {
     Run-Converter
     Assert (-not (Test-Path -LiteralPath $h264)) 'Validated H264 conversion must complete without subtitles.'
     Assert (Test-Path -LiteralPath $collision) 'H264 MKV output must exist.'
+
+    # -KeepOriginal: every source stays byte-identical, next to the new file or in the output folder.
+    $keepRoot = Join-Path $media 'keep [1]'
+    [IO.Directory]::CreateDirectory($keepRoot) | Out-Null
+    $keepMkv = Join-Path $keepRoot 'film.mkv'
+    $keepMp4 = Join-Path $keepRoot 'clip.mp4'
+    foreach ($path in $keepMkv, $keepMp4) {
+        & $ffmpeg -v error -f lavfi -i 'testsrc2=size=128x96:rate=12' -f lavfi -i 'sine=frequency=440' -t 2 -c:v libx264 -c:a aac $path
+        Assert ($LASTEXITCODE -eq 0) 'Keep fixture creation failed.'
+    }
+    $keepHashes = (Get-FileHash -LiteralPath $keepMkv, $keepMp4).Hash -join ' '
+    $keepOutputs = (Join-Path $keepRoot 'film.h265.mkv'), (Join-Path $keepRoot 'clip.mkv')
+    & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $sandbox 'conv2x265-ps.ps1') -KeepOrignal *> (Join-Path $root 'typo.log')
+    Assert ($LASTEXITCODE -ne 0) 'A mistyped switch must stop the run.'
+    Assert (((Get-FileHash -LiteralPath $keepMkv, $keepMp4).Hash -join ' ') -eq $keepHashes) 'A mistyped switch must not touch sources.'
+    Run-Converter '-KeepOriginal'
+    Assert (((Get-FileHash -LiteralPath $keepMkv, $keepMp4).Hash -join ' ') -eq $keepHashes) 'KeepOriginal must not change or delete sources.'
+    foreach ($path in $keepOutputs) {
+        $codec = & $ffprobe -v error -select_streams v -show_entries stream=codec_name -of csv=p=0 $path
+        Assert ($codec -eq 'hevc') 'KeepOriginal must still write the converted file.'
+    }
+    $outputHashes = (Get-FileHash -LiteralPath $keepOutputs).Hash -join ' '
+    Run-Converter '-KeepOriginal'
+    Assert (((Get-FileHash -LiteralPath $keepOutputs).Hash -join ' ') -eq $outputHashes) 'A second KeepOriginal run must not convert again.'
+    Assert (@(Get-ChildItem -LiteralPath $keepRoot).Count -eq 4) 'A second KeepOriginal run must not add files.'
+    $keepDestination = Join-Path $root 'keep output'
+    Write-Config 1 $true $keepDestination
+    Run-Converter '-KeepOriginal'
+    Assert (((Get-FileHash -LiteralPath $keepMkv, $keepMp4).Hash -join ' ') -eq $keepHashes) 'KeepOriginal must keep sources with an output folder.'
+    Assert (Test-Path -LiteralPath (Join-Path $keepDestination 'keep [1]/film.mkv')) 'An output folder needs no other file name.'
+    Remove-Item -LiteralPath $keepRoot -Recurse
 
     $destination = Join-Path $root 'output [1]'
     [IO.Directory]::CreateDirectory($destination) | Out-Null
@@ -183,7 +214,7 @@ try {
     & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $sandbox 'conv2x265-ps.ps1') *> (Join-Path $root 'lock.log')
     Assert ($LASTEXITCODE -ne 0) 'Existing instance lock must prevent execution.'
     Assert (Test-Path -LiteralPath $lock) 'Converter must not remove another instance lock.'
-    Write-Output 'PASS: threshold boundaries, opt-out, codec selection, anti-loop marker, real HandBrake, validation rejection, in-place HEVC, H264, subtitles, silent video, data-stream source retention, collisions, invalid-source preservation and instance locks.'
+    Write-Output 'PASS: threshold boundaries, opt-out, codec selection, anti-loop marker, real HandBrake, validation rejection, in-place HEVC, H264, subtitles, kept originals, silent video, data-stream source retention, collisions, invalid-source preservation and instance locks.'
 } finally {
     # Only this test's newly created, absolute temp directory may be deleted.
     $resolved = [IO.Path]::GetFullPath($root)

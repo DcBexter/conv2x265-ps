@@ -8,7 +8,7 @@
 
 A PowerShell script for Windows. It goes through all subfolders and saves the videos as MKV with H.265 video and AAC audio.
 
-> **Back up your videos first.** After a successful conversion the script deletes the original.
+> **Back up your videos first.** After a successful conversion the script deletes the original. If you want to keep it, use [this command](#keep-the-originals).
 
 ## Install
 
@@ -32,13 +32,27 @@ Open PowerShell 7 in the extracted folder and run:
 pwsh -NoProfile -File .\conv2x265-ps.ps1
 ```
 
-Try it with a small folder first. To run it regularly, create a task in the Windows Task Scheduler with the program `pwsh.exe` and the arguments `-NoProfile -File "C:\path\to\conv2x265-ps.ps1"`.
+Try it with a small folder first.
+
+### Keep the originals
+
+```powershell
+pwsh -NoProfile -File .\conv2x265-ps.ps1 -KeepOriginal
+```
+
+The new file is saved next to the original: `film.mp4` becomes `film.mkv`, and `film.mkv` becomes `film.h265.mkv`. You need enough free space for both. This applies only to this run; without `-KeepOriginal` the script deletes the originals again.
+
+If you no longer need the originals, delete them yourself. A later run does not delete an original whose new file already exists; only a `film.mkv` is converted again and then replaced.
+
+### Run it regularly
+
+To run it regularly, create a task in the Windows Task Scheduler with the program `pwsh.exe` and the arguments `-NoProfile -File "C:\path\to\conv2x265-ps.ps1"`.
 
 ## More settings
 
 | Setting | Meaning |
 |---|---|
-| `$useOutPath`, `$outPath` | Save the new files in another folder. The originals are deleted there too. |
+| `$useOutPath`, `$outPath` | Save the new files in another folder. The originals are deleted then too, unless you use `-KeepOriginal`. |
 | `$keepSubs` | Keep subtitles (`$True`) or remove them (`$False`) |
 | `$fileTypes` | File types to look for |
 | `$maxHevcMBPerHour` | Also shrink H.265 videos that are larger than this many MB per hour. `0` leaves them alone. |
@@ -48,7 +62,7 @@ Try it with a small folder first. To run it regularly, create a task in the Wind
 
 ## Good to know
 
-- **Is my original safe?** It is deleted only after the new file was checked completely. If anything fails, the original stays.
+- **Is my original safe?** It is deleted only after the new file was checked completely. If anything fails, the original stays. With `-KeepOriginal` it always stays.
 - **Existing files** are never overwritten.
 - **After a power cut** a lock file or a temporary file can remain. Delete it only when the script is not running.
 
