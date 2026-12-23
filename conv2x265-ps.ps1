@@ -1,4 +1,10 @@
 #Requires -Version 7.6
+# CmdletBinding rejects a mistyped switch; without it the run would silently delete the originals.
+[CmdletBinding()]
+param(
+    # Keep the source files. Without this switch they are deleted after a validated conversion.
+    [switch]$KeepOriginal
+)
 $ErrorActionPreference = 'Stop'
 <#======================================================================================================================
 conv2x265-ps v1.0 RELEASE - https://github.com/DcBexter/conv2x265-ps
@@ -6,6 +12,7 @@ conv2x265-ps v1.0 RELEASE - https://github.com/DcBexter/conv2x265-ps
 This Powershell script will recursively search through a user-defined file path and convert all videos of user-specified 
 filetypes to MKV with H265 video and AAC audio using ffmpeg. If a conversion failure is detected, the script re-encodes
 the file with HandbrakeCLI. Upon successful encoding, Plex libraries are refreshed and source file is deleted. 
+Run it with -KeepOriginal to keep the source files.
 The purpose of this script is to reduce the amount of transcoding CPU load on a Plex server.
 ========================================================================================================================
 
@@ -35,7 +42,7 @@ User-defined variables
 Static variables 
 ----------------------------------------------------------------------------------#>
 #Script version information
-	$version = "v1.1"
+	$version = "v1.2"
     if ($null -eq $maxHevcMBPerHour) { $maxHevcMBPerHour = 0 }
     if (-not [double]::IsFinite([double]$maxHevcMBPerHour) -or $maxHevcMBPerHour -lt 0) { throw 'maxHevcMBPerHour must be finite and nonnegative.' }
 # Atomically acquire the lock; never remove another running instance's lock.
@@ -597,6 +604,7 @@ Begin search loop
 ----------------------------------------------------------------------------------#>
 # List files in the queue in the log
 	ListFiles
+    if ($KeepOriginal) { Log 'Original files are kept in this run.' }
 
 # Both new containers and in-place MKV conversions use a fresh temporary sibling.
     $i = 0
@@ -607,6 +615,11 @@ Begin search loop
         $targetDirectory = if ($useOutPath) { Join-Path $outPath ([IO.Path]::GetRelativePath($mPath.FullName, $file.DirectoryName)) } else { $file.DirectoryName }
         $finalFile = Join-Path $targetDirectory ($file.BaseName + '.mkv')
         $inPlace = [IO.Path]::GetFullPath($oldFile) -eq [IO.Path]::GetFullPath($finalFile)
+        if ($inPlace -and $KeepOriginal) {
+            # The original keeps its name, so the new file needs another one.
+            $finalFile = Join-Path $targetDirectory ($file.BaseName + '.h265.mkv')
+            $inPlace = $false
+        }
         if (-not $inPlace -and (Test-Path -LiteralPath $finalFile)) {
             Log "Output exists; retaining source: $oldFile"
             continue
@@ -638,7 +651,7 @@ Begin search loop
             if ($reencodeHevc -and (Get-Item -LiteralPath $newFile).Length -ge $file.Length) {
                 throw 'HEVC re-encode did not save space; source retained.'
             }
-            $savedBytes = $file.Length - (Get-Item -LiteralPath $newFile).Length
+            $savedBytes = ($KeepOriginal ? 0 : $file.Length) - (Get-Item -LiteralPath $newFile).Length
             $currentSource = Get-Item -LiteralPath $oldFile
             if ($currentSource.Length -ne $sourceLength -or $currentSource.LastWriteTimeUtc -ne $sourceWriteTime) {
                 throw 'Source changed during conversion; source retained.'
@@ -647,7 +660,7 @@ Begin search loop
                 [IO.File]::Replace($newFile, $oldFile, [NullString]::Value)
             } else {
                 Move-Item -LiteralPath $newFile -Destination $finalFile -ErrorAction Stop
-                Remove-Item -LiteralPath $oldFile -ErrorAction Stop
+                if (-not $KeepOriginal) { Remove-Item -LiteralPath $oldFile -ErrorAction Stop }
             }
             $script:diskUsage -= $savedBytes / 1MB
             Log "Converted and validated: $finalFile"
