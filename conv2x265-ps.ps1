@@ -42,7 +42,7 @@ User-defined variables
 Static variables 
 ----------------------------------------------------------------------------------#>
 #Script version information
-	$version = "v1.2"
+	$version = "v1.3"
     if ($null -eq $maxHevcMBPerHour) { $maxHevcMBPerHour = 0 }
     if (-not [double]::IsFinite([double]$maxHevcMBPerHour) -or $maxHevcMBPerHour -lt 0) { throw 'maxHevcMBPerHour must be finite and nonnegative.' }
 # Atomically acquire the lock; never remove another running instance's lock.

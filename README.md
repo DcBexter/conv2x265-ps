@@ -1,6 +1,7 @@
-<h1 align="center">conv2x265-ps</h1>
+<h1 align="center"><img src="assets/logo.png" alt="conv2x265-ps" width="800"></h1>
 
 <p align="center">
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/DcBexter/conv2x265-ps?label=Version" alt="Version"></a>
 <a href="../../actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/ci.yml?branch=master&amp;label=Build" alt="Build"></a>
 <a href="../../actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/codeql.yml?branch=master&amp;label=Security" alt="Security"></a>
 <a href="https://ko-fi.com/DcBexter"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
