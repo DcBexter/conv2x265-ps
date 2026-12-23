@@ -1,10 +1,12 @@
-# conv2x265-ps
+<h1 align="center">conv2x265-ps</h1>
 
-[![Build](https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/ci.yml?branch=master&label=Build)](../../actions/workflows/ci.yml)
-[![Security](https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/codeql.yml?branch=master&label=Security)](../../actions/workflows/codeql.yml)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/DcBexter)
+<p align="center">
+<a href="../../actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/ci.yml?branch=master&amp;label=Build" alt="Build"></a>
+<a href="../../actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/conv2x265-ps/codeql.yml?branch=master&amp;label=Security" alt="Security"></a>
+<a href="https://ko-fi.com/DcBexter"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+</p>
 
-**Converts a whole video collection to H.265, so it needs less space**
+<p align="center"><b>Converts a whole video collection to H.265, so it needs less space</b></p>
 
 A PowerShell script for Windows. It goes through all subfolders and saves the videos as MKV with H.265 video and AAC audio.
 
