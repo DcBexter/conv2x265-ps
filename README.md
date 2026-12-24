@@ -71,4 +71,4 @@ To run it regularly, create a task in the Windows Task Scheduler with the progra
 
 ---
 
-[Report a problem](../../issues) · [Technical details](CONTRIBUTING.md) · Based on [BrianDMG/conv2mp4](https://gitlab.com/BrianDMG/conv2mp4)
+[Report a problem](../../issues) · [Technical details](CONTRIBUTING.md) · Based on [BrianDMG/conv2mp4](https://gitlab.com/BrianDMG/conv2mp4) · [More software](https://dcbexter.github.io/en/)
